@@ -39,36 +39,65 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 .answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .answer{padding:14px;border:1px solid #dce3ec;border-radius:12px;background:#fff;font-size:20px;font-weight:bold}
 .big{font-size:48px;font-weight:900;margin:8px}
+
+.daily-plan{background:linear-gradient(135deg,#fff8e9,#fff);border:1px solid #f0dfbd}
+.timer{font-size:34px;font-weight:900;color:#315a91;text-align:center;margin:8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.step{background:#f1f4f8;border-radius:12px;padding:10px 6px;text-align:center;font-size:12px}
+.step b{display:block;font-size:15px;margin-bottom:4px}
+.number-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:12px 0}
+.number-grid button{padding:12px 4px;border:1px solid #dce3ec;background:#fff;border-radius:10px;font-size:19px;font-weight:800;color:#315a91}
+.number-grid button.selected{background:#315a91;color:#fff}
+.progress-track{height:9px;background:#e8edf5;border-radius:10px;overflow:hidden}
+.progress-fill{height:100%;background:#e8b653;width:0%;transition:width .2s}
 </style></head>
 <body><main>
 <header><div>🌻 SUNFLOWER ABACUS SCHOOL</div><h1>葵葵珠算學院</h1><div style="display:flex;justify-content:space-between"><span id="rank">珠算見習生</span><b id="points">⭐ 0 分</b></div><div style="height:7px;background:#ffffff55;border-radius:9px;margin-top:12px"><div id="bar" style="height:7px;background:#ffdb78;border-radius:9px;width:0%"></div></div></header>
 <nav><button class="active" data-tab="learn">📚 學習</button><button data-tab="abacus">🧮 算盤</button><button data-tab="game">🎮 闖關</button><button data-tab="parent">📊 學習紀錄</button></nav>
 <section class="view active" id="learn">
-<div class="panel"><h2>🌱 歡迎來到珠算新手村</h2><p>先認識上下珠，再開始你的算盤冒險！</p><div class="row"><div style="background:#fff4e5;border-radius:13px;padding:14px;text-align:center">🔴<br><b>上珠</b><br><small>每顆代表 5</small></div><div style="background:#fff4e5;border-radius:13px;padding:14px;text-align:center">🟡<br><b>下珠</b><br><small>每顆代表 1</small></div></div><p class="muted">靠近中間橫樑的珠子才有計算價值喔！</p><button class="primary" onclick="show('abacus')">開始撥珠 →</button></div>
-<div class="panel"><h2>🗺️ 學習地圖</h2><p>🌱 認識數字 0～9　<small>第一關</small></p><p>➕ 單位數加法　<small>練習中</small></p><p>➖ 單位數減法　<small>待解鎖</small></p><p>🧠 珠心算　<small>進階挑戰</small></p></div></section>
+<div class="panel daily-plan"><h2>🌻 今日 10 分鐘任務</h2><p class="muted">短短十分鐘，慢慢累積珠算實力。可以分段完成，不用趕速度。</p><div class="steps"><div class="step"><b>① 2 分鐘</b>老師示範</div><div class="step"><b>② 4 分鐘</b>自己撥珠</div><div class="step"><b>③ 4 分鐘</b>闖關練習</div></div><div class="timer" id="timerDisplay">10:00</div><div class="progress-track"><div class="progress-fill" id="dailyFill"></div></div><p class="muted" id="dailyStatus" style="text-align:center">今天已練習 0 分鐘</p><div class="row"><button class="primary" id="timerStart">開始 10 分鐘</button><button class="secondary" id="timerReset">重新計時</button></div></div>
+<div class="panel"><h2>📚 第一課：認識 0～9</h2><p>上珠代表 5，下珠每顆代表 1。選一個數字，先看老師示範，再自己到算盤上試試看。</p><div class="number-grid" id="numberGrid"></div><p id="lessonText" class="muted">選擇上面的數字，開始認識算珠。</p><button class="primary" id="lessonTry">到算盤上練習 →</button></div>
+<div class="panel"><h2>🗺️ 學習地圖</h2><p>🌱 認識數字 0～9　<small>目前學習</small></p><p>➕ 單位數加法　<small>熟悉數字後練習</small></p><p>➖ 單位數減法　<small>下一階段</small></p><p>🧠 珠心算　<small>進階挑戰</small></p></div></section>
 <section class="view" id="abacus">
 <div class="panel"><h2>🧮 我的互動算盤</h2><p class="muted">點擊珠子即可撥動，先從個位數開始。</p><div class="abacus"><div style="font-weight:800;margin-bottom:8px">日本式五珠算盤・五檔示範</div><div class="soroban" id="soroban"></div><p class="soroban-hint">上珠 1 顆＝5　｜　下珠 4 顆，每顆＝1<br>靠近橫樑才算數；點擊珠子即可撥動。</p><div style="margin-top:12px">目前數字</div><div class="big" id="value">0</div><div class="muted" id="digitValues" style="font-size:12px">萬位　千位　百位　十位　個位</div></div><div class="row"><button class="secondary" id="zero">歸零</button><button class="secondary" id="say">🔊 唸出數字</button></div></div>
 <div class="panel"><h2>🔎 撥珠挑戰</h2><p>請撥出下面的數字：</p><div class="big" id="target">3</div><div class="row"><button class="secondary" id="new">換一題</button><button class="primary" id="check">確認答案</button></div><p id="abacusMsg" aria-live="polite"></p></div></section>
 <section class="view" id="game"><div class="panel"><h2>🏆 數字小勇士</h2><div class="muted" id="qcount">第 1 / 5 題</div><div class="big" id="question" style="text-align:center">3 + 2 = ?</div><div class="answers" id="answers"></div><p id="feedback" aria-live="polite">選擇正確答案，獲得星星！</p><button class="primary" id="next" style="display:none;width:100%">下一題 →</button></div><div class="panel"><b>💡 小提示</b><p class="muted">不會的題目，可以先去算盤教室撥珠，再回來挑戰喔！</p></div></section>
-<section class="view" id="parent"><div class="panel"><h2>📊 葵葵的學習紀錄</h2><div class="row"><div><small>累積分數</small><div class="big" id="pPoints">0</div></div><div><small>完成題數</small><div class="big" id="attempts">0</div></div></div><div class="row"><div><small>答對題數</small><div class="big" id="correct">0</div></div><div><small>正確率</small><div class="big" id="accuracy">—</div></div></div><p id="advice" class="muted">先完成數字 0～9 的認識，再開始加減法。</p><button class="secondary" id="clear">重設本次紀錄</button><p class="muted">目前紀錄保存在此頁開啟期間；關閉頁面後不保證保留。</p></div></section>
+<section class="view" id="parent"><div class="panel"><h2>📊 葵葵的學習紀錄</h2><div class="row"><div><small>累積分數</small><div class="big" id="pPoints">0</div></div><div><small>完成題數</small><div class="big" id="attempts">0</div></div></div><div class="row"><div><small>答對題數</small><div class="big" id="correct">0</div></div><div><small>正確率</small><div class="big" id="accuracy">—</div></div></div><p id="advice" class="muted">先完成數字 0～9 的認識，再開始加減法。</p><button class="secondary" id="clear">重設本次紀錄</button><p class="muted">學習紀錄會保存在這台裝置的瀏覽器中；清除瀏覽資料或更換裝置可能無法同步。</p><p class="muted" id="recordDate"></p></div></section>
 <footer class="muted" style="text-align:center">🌻 每天一點點，慢慢成為珠算小達人！</footer>
 </main>
 <script>
 let up=[false,false,false,false,false],lo=[0,0,0,0,0],target=3,points=0,attempts=0,correct=0,q=0,ans=false;
 const $=x=>document.getElementById(x);
+const STORAGE_KEY='kuiKuiAbacusProgressV2';
+let selectedLesson=0, timerRemaining=600, timerHandle=null, dailySeconds=0;
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+function loadProgress(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');points=d.points||0;attempts=d.attempts||0;correct=d.correct||0;dailySeconds=d.day===todayKey()?(d.dailySeconds||0):0}catch(e){}}
+function saveProgress(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({points,attempts,correct,day:todayKey(),dailySeconds}))}catch(e){}}
+function formatTime(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function updateDaily(){if($('timerDisplay'))$('timerDisplay').textContent=formatTime(timerRemaining);if($('dailyFill'))$('dailyFill').style.width=Math.min(100,dailySeconds/600*100)+'%';if($('dailyStatus'))$('dailyStatus').textContent='今天已練習 '+Math.floor(dailySeconds/60)+' 分鐘';saveProgress()}
+function stopTimer(){if(timerHandle){clearInterval(timerHandle);timerHandle=null}if($('timerStart'))$('timerStart').textContent='繼續計時'}
+function startTimer(){if(timerHandle)return;if(timerRemaining<=0)timerRemaining=600;$('timerStart').textContent='暫停';timerHandle=setInterval(()=>{if(timerRemaining>0){timerRemaining--;dailySeconds++;updateDaily()}if(timerRemaining<=0){stopTimer();$('timerStart').textContent='再練習一次';$('dailyStatus').textContent='🎉 完成今天的 10 分鐘任務！'}},1000)}
+
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 const places=['萬','千','百','十','個'];
 function buildSoroban(){const root=$('soroban');root.innerHTML='';places.forEach((p,i)=>{const rod=document.createElement('div');rod.className='rod';rod.innerHTML='<div class="rod-label">'+p+'位</div><div class="upper-slot"><button class="bead" data-upper="'+i+'" aria-label="'+p+'位上珠">●</button></div><div class="lower-slot">'+[0,1,2,3].map(j=>'<button class="bead" data-low-col="'+i+'" data-low-index="'+j+'" aria-label="'+p+'位下珠'+(j+1)+'">●</button>').join('')+'</div>';root.append(rod)});const beam=document.createElement('div');beam.className='crossbeam';beam.setAttribute('aria-hidden','true');root.append(beam);root.querySelectorAll('[data-upper]').forEach(b=>b.onclick=()=>{const i=+b.dataset.upper;up[i]=!up[i];draw()});root.querySelectorAll('[data-low-col]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lowCol,j=+b.dataset.lowIndex;lo[i]=lo[i]===j+1?j:j+1;draw()})}
 function digitAt(i){return (up[i]?5:0)+lo[i]}
 function currentNumber(){return up.reduce((n,v,i)=>n*10+digitAt(i),0)}
-function draw(){const v=currentNumber();$('value').textContent=v.toLocaleString('zh-TW');$('digitValues').textContent=places.map((p,i)=>p+'位 '+digitAt(i)).join('　');document.querySelectorAll('[data-upper]').forEach(b=>b.classList.toggle('on',up[+b.dataset.upper]));document.querySelectorAll('[data-low-col]').forEach(b=>b.classList.toggle('on',+b.dataset.lowIndex<lo[+b.dataset.lowCol]));$('points').textContent='⭐ '+points+' 分';$('pPoints').textContent=points;$('attempts').textContent=attempts;$('correct').textContent=correct;$('accuracy').textContent=attempts?Math.round(correct/attempts*100)+'%':'—';$('rank').textContent=points>=100?'珠算小高手':points>=40?'珠算小學徒':'珠算見習生';$('bar').style.width=Math.min(100,correct/20*100)+'%';$('advice').textContent=attempts&&correct/attempts>=.8?'表現很好！可以逐漸挑戰更大的數字。':'可以回到算盤教室多練習幾次，不用急著追求速度。'}
+function draw(){const v=currentNumber();$('value').textContent=v.toLocaleString('zh-TW');$('digitValues').textContent=places.map((p,i)=>p+'位 '+digitAt(i)).join('　');document.querySelectorAll('[data-upper]').forEach(b=>b.classList.toggle('on',up[+b.dataset.upper]));document.querySelectorAll('[data-low-col]').forEach(b=>b.classList.toggle('on',+b.dataset.lowIndex<lo[+b.dataset.lowCol]));$('points').textContent='⭐ '+points+' 分';$('pPoints').textContent=points;$('attempts').textContent=attempts;$('correct').textContent=correct;$('accuracy').textContent=attempts?Math.round(correct/attempts*100)+'%':'—';$('rank').textContent=points>=100?'珠算小高手':points>=40?'珠算小學徒':'珠算見習生';$('bar').style.width=Math.min(100,correct/20*100)+'%';$('advice').textContent=attempts&&correct/attempts>=.8?'表現很好！可以逐漸挑戰更大的數字。':'可以回到算盤教室多練習幾次，不用急著追求速度。';saveProgress() }
 function reset(){up=[false,false,false,false,false];lo=[0,0,0,0,0];draw()}
 $('zero').onclick=reset;$('say').onclick=()=>{if(window.speechSynthesis){let s=new SpeechSynthesisUtterance('數字 '+currentNumber());s.lang='zh-TW';speechSynthesis.speak(s)}};
 function newTarget(){target=Math.floor(Math.random()*10);$('target').textContent=target;$('abacusMsg').textContent='';reset();lo[4]=0;draw()}
-$('new').onclick=newTarget;$('check').onclick=()=>{if(currentNumber()===target){points+=5;correct++;$('abacusMsg').textContent='🌟 太棒了！你撥對了！';draw();setTimeout(newTarget,650)}else $('abacusMsg').textContent='再試一次，數一數個位數靠近橫樑的珠子喔！'};
+$('new').onclick=newTarget;$('check').onclick=()=>{attempts++;if(currentNumber()===target){points+=5;correct++;$('abacusMsg').textContent='🌟 太棒了！你撥對了！';draw();setTimeout(newTarget,650)}else $('abacusMsg').textContent='再試一次，數一數個位數靠近橫樑的珠子喔！'};
 function makeQ(){ans=false;$('next').style.display='none';$('qcount').textContent='第 '+(q+1)+' / 5 題';let a=Math.floor(Math.random()*6),b=Math.floor(Math.random()*(10-a)),sum=a+b;$('question').textContent=a+' + '+b+' = ?';let opts=[sum];while(opts.length<4){let n=Math.max(0,Math.min(9,sum+Math.floor(Math.random()*7)-3));if(!opts.includes(n))opts.push(n)}opts.sort(()=>Math.random()-.5);$('answers').innerHTML='';opts.forEach(n=>{let b=document.createElement('button');b.className='answer';b.textContent=n;b.onclick=()=>{if(ans)return;ans=true;attempts++;if(n===sum){correct++;points+=10;$('feedback').textContent='🎉 答對了！獲得 10 分！'}else $('feedback').textContent='💛 正確答案是 '+sum+'，再練習一次就會更熟悉！';draw();$('next').style.display='block';document.querySelectorAll('.answer').forEach(x=>x.disabled=true)};$('answers').append(b)});$('feedback').textContent='選擇正確答案，獲得星星！'}
 $('next').onclick=()=>{q++;if(q>=5){q=0;$('question').textContent='🏆 完成本輪！';$('answers').innerHTML='';$('feedback').textContent='太棒了！休息一下也可以。';$('next').textContent='再挑戰一輪';$('next').onclick=()=>{q=0;$('next').textContent='下一題 →';makeQ()}}else makeQ()};
 $('clear').onclick=()=>{if(confirm('確定清除本次紀錄？')){points=attempts=correct=q=0;draw();makeQ()}};
+
+function renderLesson(){const g=$('numberGrid');g.innerHTML='';for(let n=0;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.className=n===selectedLesson?'selected':'';b.onclick=()=>{selectedLesson=n;renderLesson();$('lessonText').textContent=lessonDescription(n)};g.append(b)}}
+function lessonDescription(n){if(n===0)return '0：上珠和下珠都不靠近橫樑，代表沒有數值。';if(n<5)return n+'：撥動 '+n+' 顆下珠。';if(n===5)return '5：撥動一顆上珠，代表 5。';return n+'：撥動一顆上珠，再撥動 '+(n-5)+' 顆下珠。'}
+$('lessonTry').onclick=()=>{reset();up[4]=selectedLesson>=5;lo[4]=selectedLesson%5;draw();show('abacus');$('abacusMsg').textContent='老師示範：個位數 '+selectedLesson+'。請觀察靠近橫樑的珠子！'};
+$('timerStart').onclick=()=>{if(timerHandle){stopTimer();return}startTimer()};
+$('timerReset').onclick=()=>{stopTimer();timerRemaining=600;updateDaily();$('timerStart').textContent='開始 10 分鐘'};
+loadProgress();renderLesson();updateDaily();$('recordDate').textContent='最後查看：'+new Date().toLocaleDateString('zh-TW');
 buildSoroban();newTarget();makeQ();draw();
 </script></body></html>

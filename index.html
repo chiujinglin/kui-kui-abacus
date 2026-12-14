@@ -18,19 +18,19 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 .row{display:flex;gap:10px}.row>*{flex:1}.muted{color:#6c7889;font-size:14px}
 .view{display:none}.view.active{display:grid;gap:14px}
 .abacus{background:linear-gradient(135deg,#f1dfc2,#dfbd8d);border:8px solid #81552f;border-radius:18px;padding:14px 8px;color:#634526;text-align:center;overflow-x:auto}
-.soroban{display:grid;grid-template-columns:repeat(5,minmax(48px,1fr));gap:5px;min-width:290px;align-items:stretch}
+.soroban{position:relative;display:grid;grid-template-columns:repeat(5,minmax(48px,1fr));gap:5px;min-width:290px;align-items:stretch;padding:0 2px 3px}\n.soroban:after{content:"";position:absolute;z-index:4;left:-8px;right:-8px;top:74px;height:13px;background:linear-gradient(to bottom,#f0cc91 0%,#a97842 22%,#75451f 78%,#4e2e18 100%);border-top:2px solid #f8dfb5;border-bottom:2px solid #4b2c18;border-radius:3px;box-shadow:0 3px 5px #5b351b66;pointer-events:none}
 .rod{position:relative;display:flex;flex-direction:column;align-items:center;min-height:225px;padding:4px 2px;background:rgba(255,255,255,.12);border-radius:8px}
 .rod:before{content:"";position:absolute;top:5px;bottom:5px;width:5px;background:#9b713f;border-radius:5px;z-index:0}
 .rod-label{position:relative;z-index:1;font-size:11px;font-weight:700;margin-bottom:5px}
 .upper-slot{position:relative;z-index:1;height:52px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .lower-slot{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding-top:6px;padding-bottom:4px;height:148px;width:100%}
-.bead{position:relative;z-index:2;width:34px;height:25px;border-radius:45%;background:linear-gradient(#f7e5c2,#c99654);border:2px solid #8e5e2c;color:#65421f;font-weight:bold;font-size:13px;box-shadow:0 2px 2px #714b2c55;padding:0}
-.bead.on{background:linear-gradient(#efaa65,#c45c35);border-color:#8c3e25;color:white}
+.bead{position:relative;z-index:2;width:36px;height:27px;flex:0 0 27px;border-radius:45%;background:linear-gradient(#fff0d2,#c58b45);border:2px solid #805020;color:#65421f;font-weight:bold;font-size:13px;box-shadow:0 3px 4px #714b2c77,inset 0 2px 2px #fff8;padding:0;transition:margin 220ms ease,transform 220ms ease,background 180ms ease}
+.bead.on{background:linear-gradient(#ffbd72,#c34e28);border-color:#7c2e17;color:white;box-shadow:0 3px 5px #5a291f88,inset 0 2px 2px #ffe0b5}
 .upper-slot .bead{margin-top:0}
-.upper-slot .bead.on{margin-top:auto}
+.upper-slot .bead.on{margin-top:auto;transform:translateY(1px)}
 .lower-slot .bead{margin-top:0}
-.lower-slot .bead.on{margin-top:0}.lower-slot .bead:not(.on){margin-top:auto}
-.soroban-beam{height:9px;background:linear-gradient(#a97842,#75451f);border-top:1px solid #f4d9aa;border-bottom:1px solid #5b351b;position:relative;z-index:3;margin:0 -8px}
+.lower-slot .bead.on{margin-top:0;transform:translateY(-1px)}.lower-slot .bead:not(.on){margin-top:auto}
+.soroban-beam{display:none}
 .place-value{font-size:10px;color:#77542f;margin-top:auto;padding-top:5px}
 .abacus .big{margin:8px 0 0}
 .soroban-hint{font-size:12px;color:#77542f;margin:8px 0 0}
@@ -57,7 +57,7 @@ const $=x=>document.getElementById(x);
 function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 const places=['萬','千','百','十','個'];
-function buildSoroban(){const root=$('soroban');root.innerHTML='';places.forEach((p,i)=>{const rod=document.createElement('div');rod.className='rod';rod.innerHTML='<div class="rod-label">'+p+'位</div><div class="upper-slot"><button class="bead" data-upper="'+i+'" aria-label="'+p+'位上珠">●</button></div><div class="soroban-beam"></div><div class="lower-slot">'+[0,1,2,3].map(j=>'<button class="bead" data-low-col="'+i+'" data-low-index="'+j+'" aria-label="'+p+'位下珠'+(j+1)+'">●</button>').join('')+'</div>';root.append(rod)});root.querySelectorAll('[data-upper]').forEach(b=>b.onclick=()=>{const i=+b.dataset.upper;up[i]=!up[i];draw()});root.querySelectorAll('[data-low-col]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lowCol,j=+b.dataset.lowIndex;lo[i]=lo[i]===j+1?j:j+1;draw()})}
+function buildSoroban(){const root=$('soroban');root.innerHTML='';places.forEach((p,i)=>{const rod=document.createElement('div');rod.className='rod';rod.innerHTML='<div class="rod-label">'+p+'位</div><div class="upper-slot"><button class="bead" data-upper="'+i+'" aria-label="'+p+'位上珠">●</button></div><div class="lower-slot">'+[0,1,2,3].map(j=>'<button class="bead" data-low-col="'+i+'" data-low-index="'+j+'" aria-label="'+p+'位下珠'+(j+1)+'">●</button>').join('')+'</div>';root.append(rod)});root.querySelectorAll('[data-upper]').forEach(b=>b.onclick=()=>{const i=+b.dataset.upper;up[i]=!up[i];draw()});root.querySelectorAll('[data-low-col]').forEach(b=>b.onclick=()=>{const i=+b.dataset.lowCol,j=+b.dataset.lowIndex;lo[i]=lo[i]===j+1?j:j+1;draw()})}
 function digitAt(i){return (up[i]?5:0)+lo[i]}
 function currentNumber(){return up.reduce((n,v,i)=>n*10+digitAt(i),0)}
 function draw(){const v=currentNumber();$('value').textContent=v.toLocaleString('zh-TW');$('digitValues').textContent=places.map((p,i)=>p+'位 '+digitAt(i)).join('　');document.querySelectorAll('[data-upper]').forEach(b=>b.classList.toggle('on',up[+b.dataset.upper]));document.querySelectorAll('[data-low-col]').forEach(b=>b.classList.toggle('on',+b.dataset.lowIndex<lo[+b.dataset.lowCol]));$('points').textContent='⭐ '+points+' 分';$('pPoints').textContent=points;$('attempts').textContent=attempts;$('correct').textContent=correct;$('accuracy').textContent=attempts?Math.round(correct/attempts*100)+'%':'—';$('rank').textContent=points>=100?'珠算小高手':points>=40?'珠算小學徒':'珠算見習生';$('bar').style.width=Math.min(100,correct/20*100)+'%';$('advice').textContent=attempts&&correct/attempts>=.8?'表現很好！可以逐漸挑戰更大的數字。':'可以回到算盤教室多練習幾次，不用急著追求速度。'}

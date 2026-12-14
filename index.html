@@ -24,8 +24,8 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 .rod-label{position:relative;z-index:1;font-size:11px;font-weight:700;margin-bottom:5px}
 .upper-slot{position:relative;z-index:1;height:52px;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .lower-slot{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding-top:6px;padding-bottom:4px;height:148px;width:100%}
-.bead{position:relative;z-index:2;width:36px;height:27px;flex:0 0 27px;border-radius:45%;background:linear-gradient(#fff0d2,#c58b45);border:2px solid #805020;color:#65421f;font-weight:bold;font-size:13px;box-shadow:0 3px 4px #714b2c77,inset 0 2px 2px #fff8;padding:0;transition:margin 220ms ease,transform 220ms ease,background 180ms ease}
-.bead.on{background:linear-gradient(#ffbd72,#c34e28);border-color:#7c2e17;color:white;box-shadow:0 3px 5px #5a291f88,inset 0 2px 2px #ffe0b5}
+.bead{position:relative;z-index:2;width:38px;height:29px;flex:0 0 29px;border:0;border-radius:0;clip-path:polygon(50% 0%,100% 31%,100% 69%,50% 100%,0% 69%,0% 31%);background:linear-gradient(180deg,#fff0d2 0%,#e1b875 28%,#b87935 72%,#8d5524 100%);color:#65421f;font-weight:bold;font-size:12px;text-shadow:0 1px 0 #fff8;filter:drop-shadow(0 3px 2px #714b2c99);padding:0;transition:margin 220ms ease,transform 220ms ease,background 180ms ease,filter 180ms ease}
+.bead.on{background:linear-gradient(180deg,#ffd09a 0%,#ed8950 30%,#c34e28 72%,#873318 100%);color:white;text-shadow:0 1px 1px #713018;filter:drop-shadow(0 4px 3px #5a291faa)}
 .upper-slot .bead{margin-top:0}
 .upper-slot .bead.on{margin-top:auto;transform:translateY(1px)}
 .lower-slot .bead{margin-top:0}

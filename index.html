@@ -30,7 +30,8 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 .upper-slot .bead{margin-top:0}
 .upper-slot .bead.on{margin-top:auto;transform:translateY(1px)}
 .lower-slot .bead{margin-top:0}
-.lower-slot .bead.on{margin-top:0;transform:translateY(-1px)}.lower-slot .bead:not(.on){margin-top:auto}
+.lower-slot .bead.on{margin-top:0;transform:translateY(-1px)}
+.lower-slot .bead:first-child:not(.on),.lower-slot .bead.on + .bead:not(.on){margin-top:auto}
 .soroban-beam{display:none}
 .place-value{font-size:10px;color:#77542f;margin-top:auto;padding-top:5px}
 .abacus .big{margin:8px 0 0}

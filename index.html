@@ -59,6 +59,19 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 .progress-track{height:9px;background:#e8edf5;border-radius:10px;overflow:hidden}
 .progress-fill{height:100%;background:#e8b653;width:0%;transition:width .2s}
 .result-feedback{display:flex;align-items:center;gap:12px;margin:14px 0 4px;padding:12px 14px;border-radius:16px;font-weight:800;font-size:18px;line-height:1.35}.result-mark{width:48px;height:48px;min-width:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;background:#fff;border:4px solid currentColor}.result-correct{color:#16834a;background:#e9f8ef;border:2px solid #8bd4a8}.result-wrong{color:#c93636;background:#fff0f0;border:2px solid #f0aaaa}.result-feedback small{display:block;font-size:14px;font-weight:600;margin-top:3px}
+
+.five-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.five-pair{border:1px solid #ead7b8;background:#fff8ec;border-radius:12px;padding:10px;text-align:center;color:#79512c;font-weight:800;font-size:18px}
+.five-pair small{display:block;font-size:12px;font-weight:600;color:#8b755b;margin-top:3px}
+.five-examples{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.five-examples button{flex:1;min-width:68px;padding:10px 6px;border:1px solid #dce3ec;border-radius:10px;background:#fff;color:#315a91;font-weight:800}
+.five-examples button.selected{background:#315a91;color:#fff}
+.five-demo{background:#f7f3eb;border-radius:14px;padding:14px;margin:10px 0;color:#634526}
+.five-demo .equation{font-size:25px;font-weight:900;text-align:center;margin:8px 0}
+.five-quiz{background:#f3f7fc;border:1px solid #dce6f2;border-radius:14px;padding:14px;margin-top:14px}
+.five-choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.five-choices button{padding:12px 4px;border:1px solid #dce3ec;border-radius:10px;background:white;font-size:20px;font-weight:900;color:#315a91}
+
 </style></head>
 <body><main>
 <header><div>🌻 RONA'S ABACUS SCHOOL</div><h1>秋葵珠算學院</h1><div style="display:flex;justify-content:space-between"><span id="rank">珠算見習生</span><b id="points">⭐ 0 分</b></div><div style="height:7px;background:#ffffff55;border-radius:9px;margin-top:12px"><div id="bar" style="height:7px;background:#ffdb78;border-radius:9px;width:0%"></div></div></header>
@@ -66,6 +79,37 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 <section class="view active" id="learn">
 <div class="panel daily-plan"><h2>🌻 今日 10 分鐘任務</h2><p class="muted">短短十分鐘，慢慢累積珠算實力。可以分段完成，不用趕速度。</p><div class="steps"><div class="step"><b>① 2 分鐘</b>老師示範</div><div class="step"><b>② 4 分鐘</b>自己撥珠</div><div class="step"><b>③ 4 分鐘</b>闖關練習</div></div><div class="timer" id="timerDisplay">10:00</div><div class="progress-track"><div class="progress-fill" id="dailyFill"></div></div><p class="muted" id="dailyStatus" style="text-align:center">今天已練習 0 分鐘</p><div class="row"><button class="primary" id="timerStart">開始 10 分鐘</button><button class="secondary" id="timerReset">重新計時</button></div></div>
 <div class="panel"><h2>📚 第一課：認識 0～9</h2><p>選一個數字，直接在下方看算盤示範，再自己動手撥珠。</p><div class="number-grid" id="numberGrid"></div><p id="lessonText" class="muted">選擇上面的數字，開始認識算珠。</p><div class="abacus"><div style="font-weight:800;margin-bottom:8px">老師示範・日本式五珠算盤</div><div class="soroban" id="soroban"></div><p class="soroban-hint">上珠 1 顆＝5　｜　下珠 4 顆，每顆＝1<br>靠近橫樑才算數；點擊珠子即可撥動。</p><div style="margin-top:12px">目前數字</div><div class="big" id="value">0</div><div class="muted" id="digitValues" style="font-size:12px">萬位　千位　百位　十位　個位</div></div><div class="row"><button class="secondary" id="lessonTry">👀 老師示範</button><button class="secondary" id="lessonReset">自己撥看看</button></div><div class="row" style="margin-top:9px"><button class="secondary" id="zero">歸零</button><button class="secondary" id="say">🔊 唸出數字</button></div><p id="speechStatus" class="muted" aria-live="polite" style="font-size:13px;min-height:20px">按下按鈕即可聽數字發音。</p><button class="primary" id="lessonCheck" style="width:100%;margin-top:9px">確認答案</button><p id="lessonFeedback" aria-live="polite" class="muted">先看示範，再按「自己撥看看」。</p></div>
+
+<div class="panel" id="fiveLesson">
+<h2>🌟 第二課：5 的好朋友</h2>
+<p>學會找出「還差多少就變成 5」，再用這個方法來做加法。</p>
+<b>① 認識 5 的好朋友</b>
+<div class="five-pairs">
+<div class="five-pair">1 + 4 = 5<small>1 找 4</small></div>
+<div class="five-pair">2 + 3 = 5<small>2 找 3</small></div>
+<div class="five-pair">3 + 2 = 5<small>3 找 2</small></div>
+<div class="five-pair">4 + 1 = 5<small>4 找 1</small></div>
+</div>
+<p class="muted">可以先伸出手指：例如伸出 3 根，問秋葵還差幾根才有 5 根？</p>
+<b>② 看看怎麼把數字湊成 5</b>
+<div class="five-examples" id="fiveExamples">
+<button class="selected" data-example="0">3 + 3</button><button data-example="1">4 + 2</button><button data-example="2">2 + 4</button><button data-example="3">3 + 4</button><button data-example="4">4 + 4</button>
+</div>
+<div class="five-demo" id="fiveDemo" aria-live="polite">
+<div class="equation">3 + 3 = 6</div>
+<p>3 還差 2 才到 5，所以把第二個 3 拆成 2 和 1。</p>
+<p class="equation">3 + 2 + 1 = 5 + 1 = 6</p>
+<b>算盤想法：先加 5，再減 2（+5 − 2）。</b>
+</div>
+<p class="muted">記住：先把前面的數字湊到 5，剩下的再加上去。算盤上就是用上珠代表 5。</p>
+<b>③ 小小湊 5 挑戰</b>
+<div class="five-quiz">
+<p id="fiveQuizQuestion" style="font-size:18px;font-weight:800">3 還差多少才是 5？</p>
+<div class="five-choices" id="fiveQuizChoices"><button>1</button><button>2</button><button>3</button><button>4</button></div>
+<p id="fiveQuizFeedback" aria-live="polite" class="muted">選一個答案試試看！</p>
+<button class="primary" id="fiveQuizNext" style="width:100%">下一題</button>
+</div>
+</div>
 <div class="panel"><h2>🗺️ 學習地圖</h2><p>🌱 認識數字 0～9　<small>目前學習</small></p><p>➕ 單位數加法　<small>熟悉數字後練習</small></p><p>➖ 單位數減法　<small>下一階段</small></p><p>🧠 珠心算　<small>進階挑戰</small></p></div></section>
 <section class="view" id="abacus">
 
@@ -102,6 +146,31 @@ function makeQ(){ans=false;$('next').style.display='none';$('qcount').textConten
 $('next').onclick=()=>{q++;if(q>=5){q=0;$('question').textContent='🏆 完成本輪！';$('answers').innerHTML='';$('feedback').textContent='太棒了！休息一下也可以。';$('next').textContent='再挑戰一輪';$('next').onclick=()=>{q=0;$('next').textContent='下一題 →';makeQ()}}else makeQ()};
 $('clear').onclick=()=>{if(confirm('確定清除本次紀錄？')){points=attempts=correct=q=0;draw();makeQ()}};
 
+
+const fiveExamples=[
+{a:3,b:3,sum:6,part:2,rest:1,rule:'+5 − 2'},
+{a:4,b:2,sum:6,part:1,rest:1,rule:'+5 − 3'},
+{a:2,b:4,sum:6,part:3,rest:1,rule:'+5 − 1'},
+{a:3,b:4,sum:7,part:2,rest:2,rule:'+5 − 1'},
+{a:4,b:4,sum:8,part:1,rest:3,rule:'+5 − 1'}
+];
+let fiveExampleIndex=0,fiveQuizTarget=3,fiveQuizAnswered=false;
+function showFiveExample(i){
+ fiveExampleIndex=i;
+ document.querySelectorAll('#fiveExamples button').forEach((b,j)=>b.classList.toggle('selected',j===i));
+ const e=fiveExamples[i];
+ $('fiveDemo').innerHTML='<div class="equation">'+e.a+' + '+e.b+' = '+e.sum+'</div><p>'+e.a+' 還差 '+(5-e.a)+' 才到 5，所以把第二個 '+e.b+' 拆成 '+(5-e.a)+' 和 '+(e.b-(5-e.a))+'。</p><p class="equation">'+e.a+' + '+(5-e.a)+' + '+(e.b-(5-e.a))+' = 5 + '+(e.b-(5-e.a))+' = '+e.sum+'</p><b>算盤想法：'+e.rule+'。</b>';
+}
+document.querySelectorAll('#fiveExamples button').forEach((b,i)=>b.onclick=()=>showFiveExample(i));
+function newFiveQuiz(){
+ fiveQuizTarget=1+Math.floor(Math.random()*4);fiveQuizAnswered=false;
+ $('fiveQuizQuestion').textContent=fiveQuizTarget+' 還差多少才是 5？';
+ $('fiveQuizFeedback').textContent='選一個答案試試看！';
+ $('fiveQuizChoices').innerHTML='';
+ for(let n=1;n<=4;n++){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(fiveQuizAnswered)return;fiveQuizAnswered=true;attempts++;if(n===5-fiveQuizTarget){correct++;points+=2;$('fiveQuizFeedback').innerHTML='<div class="result-feedback result-correct"><span class="result-mark">✓</span><span>答對了！<small>'+fiveQuizTarget+' + '+n+' = 5，太棒了！</small></span></div>'}else{$('fiveQuizFeedback').innerHTML='<div class="result-feedback result-wrong"><span class="result-mark">✕</span><span>再想一想！<small>'+fiveQuizTarget+' 還差 '+(5-fiveQuizTarget)+' 才是 5。</small></span></div>'}draw();document.querySelectorAll('#fiveQuizChoices button').forEach(x=>x.disabled=true)};$('fiveQuizChoices').append(b)}
+}
+$('fiveQuizNext').onclick=newFiveQuiz;
+
 function renderLesson(){const g=$('numberGrid');g.innerHTML='';for(let n=0;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.className=n===selectedLesson?'selected':'';b.onclick=()=>{selectedLesson=n;stopLessonAnimation();setLessonNumber(n);renderLesson();$('lessonText').textContent=lessonDescription(n);$('lessonFeedback').textContent='已經幫你把算盤撥成 '+n+'。按「老師示範」可以看每顆珠子怎麼移動。'};g.append(b)}}
 function lessonDescription(n){if(n===0)return '0：上珠和下珠都不靠近橫樑，代表沒有數值。';if(n<5)return n+'：撥動 '+n+' 顆下珠。';if(n===5)return '5：撥動一顆上珠，代表 5。';return n+'：撥動一顆上珠，再撥動 '+(n-5)+' 顆下珠。'}
 let lessonAnimationToken=0;
@@ -113,6 +182,6 @@ $('lessonReset').onclick=()=>{stopLessonAnimation();reset();$('lessonFeedback').
 $('lessonCheck').onclick=()=>{stopLessonAnimation();attempts++;if(currentNumber()===selectedLesson){points+=5;correct++;$('lessonFeedback').textContent='🌟 太棒了！你成功撥出 '+selectedLesson+'！';}else{$('lessonFeedback').textContent='再試一次！目前是 '+currentNumber()+'，目標是 '+selectedLesson+'。';}draw();};
 $('timerStart').onclick=()=>{if(timerHandle){stopTimer();return}startTimer()};
 $('timerReset').onclick=()=>{stopTimer();timerRemaining=600;updateDaily();$('timerStart').textContent='開始 10 分鐘'};
-loadProgress();renderLesson();updateDaily();$('recordDate').textContent='最後查看：'+new Date().toLocaleDateString('zh-TW');
+loadProgress();renderLesson();showFiveExample(0);newFiveQuiz();updateDaily();$('recordDate').textContent='最後查看：'+new Date().toLocaleDateString('zh-TW');
 buildSoroban('soroban');buildSoroban('sorobanGame');newTarget();makeQ();draw();
 </script></body></html>

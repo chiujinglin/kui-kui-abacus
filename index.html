@@ -172,6 +172,9 @@ function showFiveExample(i){
  document.querySelectorAll('#fiveExamples button').forEach((b,j)=>b.classList.toggle('selected',j===i));
  const e=fiveExamples[i];
  $('fiveDemo').innerHTML='<div class="equation">'+e.a+' + '+e.b+' = '+e.sum+'</div><p>'+e.a+' 還差 '+(5-e.a)+' 才到 5，所以把第二個 '+e.b+' 拆成 '+(5-e.a)+' 和 '+(e.b-(5-e.a))+'。</p><p class="equation">'+e.a+' + '+(5-e.a)+' + '+(e.b-(5-e.a))+' = 5 + '+(e.b-(5-e.a))+' = '+e.sum+'</p><b>算盤想法：'+e.rule+'。</b>';
+ fiveAbacusSet(e.a);
+ $('fiveAbacusCaption').textContent='目前選擇 '+e.a+' + '+e.b+'，算盤已先撥出 '+e.a+'。';
+ $('fiveAbacusStatus').textContent='已切換到 '+e.a+' + '+e.b+'，按「老師示範」觀看完整步驟。';
 }
 document.querySelectorAll('#fiveExamples button').forEach((b,i)=>b.onclick=()=>showFiveExample(i));
 
@@ -186,13 +189,19 @@ function playFiveAbacus(){
  ()=>{up[4]=true;draw();$('fiveSorobanValue').textContent=e.a+5;$('fiveAbacusStatus').textContent='第二步：撥上珠，加 5，現在是 '+(e.a+5)+'。';},
  ()=>{lo[4]=Math.max(0,lo[4]-complement);draw();$('fiveSorobanValue').textContent=e.sum;$('fiveAbacusStatus').textContent='第三步：減去 '+complement+'，得到 '+e.sum+'！太棒了！';}
  ];
- actions.forEach((fn,i)=>setTimeout(()=>{if(token===fiveAbacusToken)fn()},1700*(i+1)));
+ actions.forEach((fn,i)=>setTimeout(()=>{if(token===fiveAbacusToken)fn()},2600*(i+1)));
 }
 $('fiveAbacusPlay').onclick=playFiveAbacus;
 $('fiveAbacusReset').onclick=()=>{fiveAbacusToken++;fiveAbacusSet(fiveExamples[fiveExampleIndex].a);$('fiveAbacusStatus').textContent='已回到起點 '+fiveExamples[fiveExampleIndex].a+'，可以重新看示範。'};
 
+let fiveQuizDeck=[],fiveQuizLastTarget=null;
 function newFiveQuiz(){
- fiveQuizTarget=1+Math.floor(Math.random()*4);fiveQuizAnswered=false;
+ if(fiveQuizDeck.length===0){
+  fiveQuizDeck=[1,2,3,4];
+  for(let i=fiveQuizDeck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[fiveQuizDeck[i],fiveQuizDeck[j]]=[fiveQuizDeck[j],fiveQuizDeck[i]];}
+  if(fiveQuizDeck[0]===fiveQuizLastTarget)[fiveQuizDeck[0],fiveQuizDeck[1]]=[fiveQuizDeck[1],fiveQuizDeck[0]];
+ }
+ fiveQuizTarget=fiveQuizDeck.shift();fiveQuizLastTarget=fiveQuizTarget;fiveQuizAnswered=false;
  $('fiveQuizQuestion').textContent=fiveQuizTarget+' 還差多少才是 5？';
  $('fiveQuizFeedback').textContent='選一個答案試試看！';
  $('fiveQuizChoices').innerHTML='';

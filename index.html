@@ -82,7 +82,7 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 
 <div class="panel" id="fiveLesson">
 <h2>🌟 第二課：5 的好朋友</h2>
-<p>學會找出「還差多少就變成 5」，再用這個方法來做加法。</p>
+<p>我們先把 5 湊滿，再看看還剩下幾個！跟著老師一步一步來就好。</p>
 <b>① 認識 5 的好朋友</b>
 <div class="five-pairs">
 <div class="five-pair">1 + 4 = 5<small>1 找 4</small></div>
@@ -91,21 +91,21 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 <div class="five-pair">4 + 1 = 5<small>4 找 1</small></div>
 </div>
 <p class="muted">可以先伸出手指：例如伸出 3 根，問秋葵還差幾根才有 5 根？</p>
-<b>② 看看怎麼把數字湊成 5</b>
+<b>② 先把 5 湊滿，看看還剩幾個</b>
 <div class="five-examples" id="fiveExamples">
 <button class="selected" data-example="0">3 + 3</button><button data-example="1">4 + 2</button><button data-example="2">2 + 4</button><button data-example="3">3 + 4</button><button data-example="4">4 + 4</button>
 </div>
 
 <div class="five-demo" id="fiveAbacusDemo">
 <b>③ 看老師用算盤一步一步撥</b>
-<p id="fiveAbacusCaption">先把 3 撥上算盤，再加上代表 5 的上珠，最後減去 2。</p>
+<p id="fiveAbacusCaption">先撥出 3，看看怎麼把 5 湊滿。</p>
 <div class="abacus"><div class="soroban" id="fiveSoroban"></div></div>
 <div class="big" id="fiveSorobanValue" style="text-align:center">3</div>
 <div class="five-examples" style="margin-bottom:0">
 <button class="primary" id="fiveAbacusPlay">▶ 老師示範</button>
 <button id="fiveAbacusReset">重新開始</button>
 </div>
-<p class="muted" id="fiveAbacusStatus" aria-live="polite">按下老師示範，看看「加 5、減補數」怎麼撥。</p>
+<p class="muted" id="fiveAbacusStatus" aria-live="polite">按下老師示範，看看 5 的大珠子怎麼幫忙。</p>
 </div>
 <div class="five-demo" id="fiveDemo" aria-live="polite">
 <div class="equation">3 + 3 = 6</div>
@@ -171,7 +171,7 @@ function showFiveExample(i){
  fiveAbacusToken++;fiveExampleIndex=i;
  document.querySelectorAll('#fiveExamples button').forEach((b,j)=>b.classList.toggle('selected',j===i));
  const e=fiveExamples[i];
- $('fiveDemo').innerHTML='<div class="equation">'+e.a+' + '+e.b+' = '+e.sum+'</div><p>'+e.a+' 還差 '+(5-e.a)+' 才到 5，所以把第二個 '+e.b+' 拆成 '+(5-e.a)+' 和 '+(e.b-(5-e.a))+'。</p><p class="equation">'+e.a+' + '+(5-e.a)+' + '+(e.b-(5-e.a))+' = 5 + '+(e.b-(5-e.a))+' = '+e.sum+'</p><b>算盤想法：'+e.rule+'。</b>';
+ $('fiveDemo').innerHTML='<div class="equation">'+e.a+' + '+e.b+' = '+e.sum+'</div><p>我們先有 '+e.a+' 個，再從 '+e.b+' 個裡拿出 '+(5-e.a)+' 個，剛好湊成 5！</p><p class="equation">'+e.a+' + '+(5-e.a)+' = 5</p><p>咦？還有 '+(e.b-(5-e.a))+' 個沒有用到，把它們也加進來吧！</p><p class="equation">5 + '+(e.b-(5-e.a))+' = '+e.sum+'</p><b>🌟 先湊滿 5，再把剩下的加上去！</b>';
  fiveAbacusSet(e.a);
  $('fiveAbacusCaption').textContent='目前選擇 '+e.a+' + '+e.b+'，算盤已先撥出 '+e.a+'。';
  $('fiveAbacusStatus').textContent='已切換到 '+e.a+' + '+e.b+'，按「老師示範」觀看完整步驟。';
@@ -183,11 +183,11 @@ function fiveAbacusSet(value){up=[false,false,false,false,false];lo=[0,0,0,0,0];
 function playFiveAbacus(){
  fiveAbacusToken++;const token=fiveAbacusToken;const e=fiveExamples[fiveExampleIndex];const complement=5-e.b;
  fiveAbacusSet(e.a);
- $('fiveAbacusCaption').textContent='先撥出 '+e.a+'，接著加 5，再減掉 '+complement+'。';
- $('fiveAbacusStatus').textContent='第一步：先撥出 '+e.a+'。';
+ $('fiveAbacusCaption').textContent='先撥出 '+e.a+'，我們要把 5 湊滿！';
+ $('fiveAbacusStatus').textContent='第一步：先放好 '+e.a+' 個。';
  const actions=[
- ()=>{up[4]=true;draw();$('fiveSorobanValue').textContent=e.a+5;$('fiveAbacusStatus').textContent='第二步：撥上珠，加 5，現在是 '+(e.a+5)+'。';},
- ()=>{lo[4]=Math.max(0,lo[4]-complement);draw();$('fiveSorobanValue').textContent=e.sum;$('fiveAbacusStatus').textContent='第三步：減去 '+complement+'，得到 '+e.sum+'！太棒了！';}
+ ()=>{up[4]=true;draw();$('fiveSorobanValue').textContent=e.a+5;$('fiveAbacusStatus').textContent='第二步：請出代表 5 的大珠子！';},
+ ()=>{lo[4]=Math.max(0,lo[4]-complement);draw();$('fiveSorobanValue').textContent=e.sum;$('fiveAbacusStatus').textContent='最後整理一下多出來的珠子，答案是 '+e.sum+'！太棒了！';}
  ];
  actions.forEach((fn,i)=>setTimeout(()=>{if(token===fiveAbacusToken)fn()},2600*(i+1)));
 }

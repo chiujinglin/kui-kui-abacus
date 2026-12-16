@@ -99,7 +99,7 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 <div class="five-demo" id="fiveAbacusDemo">
 <b>③ 看老師用算盤一步一步撥</b>
 <p id="fiveAbacusCaption">先把 3 撥上算盤，再加上代表 5 的上珠，最後減去 2。</p>
-<div class="abacus" id="fiveSoroban"></div>
+<div class="abacus"><div class="soroban" id="fiveSoroban"></div></div>
 <div class="big" id="fiveSorobanValue" style="text-align:center">3</div>
 <div class="five-examples" style="margin-bottom:0">
 <button class="primary" id="fiveAbacusPlay">▶ 老師示範</button>
@@ -178,7 +178,7 @@ document.querySelectorAll('#fiveExamples button').forEach((b,i)=>b.onclick=()=>s
 let fiveAbacusToken=0;
 function fiveAbacusSet(value){up=[false,false,false,false,false];lo=[0,0,0,0,0];up[4]=value>=5;lo[4]=value%5;draw();$('fiveSorobanValue').textContent=value}
 function playFiveAbacus(){
- fiveAbacusToken++;const token=fiveAbacusToken;const e=fiveExamples[fiveExampleIndex];const complement=5-e.a;
+ fiveAbacusToken++;const token=fiveAbacusToken;const e=fiveExamples[fiveExampleIndex];const complement=5-e.b;
  fiveAbacusSet(e.a);
  $('fiveAbacusCaption').textContent='先撥出 '+e.a+'，接著加 5，再減掉 '+complement+'。';
  $('fiveAbacusStatus').textContent='第一步：先撥出 '+e.a+'。';

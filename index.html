@@ -95,6 +95,18 @@ button{cursor:pointer;font:inherit} .primary,.secondary{border:0;border-radius:1
 <div class="five-examples" id="fiveExamples">
 <button class="selected" data-example="0">3 + 3</button><button data-example="1">4 + 2</button><button data-example="2">2 + 4</button><button data-example="3">3 + 4</button><button data-example="4">4 + 4</button>
 </div>
+
+<div class="five-demo" id="fiveAbacusDemo">
+<b>③ 看老師用算盤一步一步撥</b>
+<p id="fiveAbacusCaption">先把 3 撥上算盤，再加上代表 5 的上珠，最後減去 2。</p>
+<div class="abacus" id="fiveSoroban"></div>
+<div class="big" id="fiveSorobanValue" style="text-align:center">3</div>
+<div class="five-examples" style="margin-bottom:0">
+<button class="primary" id="fiveAbacusPlay">▶ 老師示範</button>
+<button id="fiveAbacusReset">重新開始</button>
+</div>
+<p class="muted" id="fiveAbacusStatus" aria-live="polite">按下老師示範，看看「加 5、減補數」怎麼撥。</p>
+</div>
 <div class="five-demo" id="fiveDemo" aria-live="polite">
 <div class="equation">3 + 3 = 6</div>
 <p>3 還差 2 才到 5，所以把第二個 3 拆成 2 和 1。</p>
@@ -156,12 +168,29 @@ const fiveExamples=[
 ];
 let fiveExampleIndex=0,fiveQuizTarget=3,fiveQuizAnswered=false;
 function showFiveExample(i){
- fiveExampleIndex=i;
+ fiveAbacusToken++;fiveExampleIndex=i;
  document.querySelectorAll('#fiveExamples button').forEach((b,j)=>b.classList.toggle('selected',j===i));
  const e=fiveExamples[i];
  $('fiveDemo').innerHTML='<div class="equation">'+e.a+' + '+e.b+' = '+e.sum+'</div><p>'+e.a+' 還差 '+(5-e.a)+' 才到 5，所以把第二個 '+e.b+' 拆成 '+(5-e.a)+' 和 '+(e.b-(5-e.a))+'。</p><p class="equation">'+e.a+' + '+(5-e.a)+' + '+(e.b-(5-e.a))+' = 5 + '+(e.b-(5-e.a))+' = '+e.sum+'</p><b>算盤想法：'+e.rule+'。</b>';
 }
 document.querySelectorAll('#fiveExamples button').forEach((b,i)=>b.onclick=()=>showFiveExample(i));
+
+let fiveAbacusToken=0;
+function fiveAbacusSet(value){up=[false,false,false,false,false];lo=[0,0,0,0,0];up[4]=value>=5;lo[4]=value%5;draw();$('fiveSorobanValue').textContent=value}
+function playFiveAbacus(){
+ fiveAbacusToken++;const token=fiveAbacusToken;const e=fiveExamples[fiveExampleIndex];const complement=5-e.a;
+ fiveAbacusSet(e.a);
+ $('fiveAbacusCaption').textContent='先撥出 '+e.a+'，接著加 5，再減掉 '+complement+'。';
+ $('fiveAbacusStatus').textContent='第一步：先撥出 '+e.a+'。';
+ const actions=[
+ ()=>{up[4]=true;draw();$('fiveSorobanValue').textContent=e.a+5;$('fiveAbacusStatus').textContent='第二步：撥上珠，加 5，現在是 '+(e.a+5)+'。';},
+ ()=>{lo[4]=Math.max(0,lo[4]-complement);draw();$('fiveSorobanValue').textContent=e.sum;$('fiveAbacusStatus').textContent='第三步：減去 '+complement+'，得到 '+e.sum+'！太棒了！';}
+ ];
+ actions.forEach((fn,i)=>setTimeout(()=>{if(token===fiveAbacusToken)fn()},1700*(i+1)));
+}
+$('fiveAbacusPlay').onclick=playFiveAbacus;
+$('fiveAbacusReset').onclick=()=>{fiveAbacusToken++;fiveAbacusSet(fiveExamples[fiveExampleIndex].a);$('fiveAbacusStatus').textContent='已回到起點 '+fiveExamples[fiveExampleIndex].a+'，可以重新看示範。'};
+
 function newFiveQuiz(){
  fiveQuizTarget=1+Math.floor(Math.random()*4);fiveQuizAnswered=false;
  $('fiveQuizQuestion').textContent=fiveQuizTarget+' 還差多少才是 5？';
@@ -182,6 +211,6 @@ $('lessonReset').onclick=()=>{stopLessonAnimation();reset();$('lessonFeedback').
 $('lessonCheck').onclick=()=>{stopLessonAnimation();attempts++;if(currentNumber()===selectedLesson){points+=5;correct++;$('lessonFeedback').textContent='🌟 太棒了！你成功撥出 '+selectedLesson+'！';}else{$('lessonFeedback').textContent='再試一次！目前是 '+currentNumber()+'，目標是 '+selectedLesson+'。';}draw();};
 $('timerStart').onclick=()=>{if(timerHandle){stopTimer();return}startTimer()};
 $('timerReset').onclick=()=>{stopTimer();timerRemaining=600;updateDaily();$('timerStart').textContent='開始 10 分鐘'};
-loadProgress();renderLesson();showFiveExample(0);newFiveQuiz();updateDaily();$('recordDate').textContent='最後查看：'+new Date().toLocaleDateString('zh-TW');
+loadProgress();renderLesson();buildSoroban('fiveSoroban');showFiveExample(0);fiveAbacusSet(3);newFiveQuiz();updateDaily();$('recordDate').textContent='最後查看：'+new Date().toLocaleDateString('zh-TW');
 buildSoroban('soroban');buildSoroban('sorobanGame');newTarget();makeQ();draw();
 </script></body></html>

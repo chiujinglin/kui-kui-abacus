@@ -168,7 +168,7 @@ const fiveExamples=[
 {a:3,b:4,sum:7,part:2,rest:2,rule:'+5 − 1'},
 {a:4,b:4,sum:8,part:1,rest:3,rule:'+5 − 1'}
 ];
-let fiveExampleIndex=0,fiveQuizTarget=3,fiveQuizAnswered=false;
+let fiveExampleIndex=0;
 function showFiveExample(i){
  fiveAbacusToken++;fiveExampleIndex=i;
  document.querySelectorAll('#fiveExamples button').forEach((b,j)=>b.classList.toggle('selected',j===i));
@@ -196,38 +196,34 @@ function playFiveAbacus(){
 $('fiveAbacusPlay').onclick=playFiveAbacus;
 $('fiveAbacusReset').onclick=()=>{fiveAbacusToken++;fiveAbacusSet(fiveExamples[fiveExampleIndex].a);$('fiveAbacusStatus').textContent='已回到起點 '+fiveExamples[fiveExampleIndex].a+'，可以重新看示範。'};
 
-let fiveQuizRound=0,fiveQuizScore=0,fiveQuizAnswered=false,fiveQuizCorrectValue='';
+let fiveQuizRound=0,fiveQuizScore=0,fiveQuizAnswered=false,fiveQuizFinished=false;
 const fiveQuizTotal=5;
 function buildFiveQuizQuestion(){
  const mode=Math.floor(Math.random()*3),n=1+Math.floor(Math.random()*4);
- let choices=[],correctLabel='',question='';
- if(mode===0){question=n+' 還差多少才是 5？';correctLabel=String(5-n);choices=['1','2','3','4'];}
- else if(mode===1){question=n+' + □ = 5，空格裡是幾？';correctLabel=String(5-n);choices=['1','2','3','4'];}
- else{question='哪一組是 5 的好朋友？';correctLabel=n+' + '+(5-n);choices=['1 + 3','1 + 4','2 + 4','3 + 3'];}
- const distractors=choices.filter(x=>x!==correctLabel);
- while(distractors.length>3)distractors.splice(Math.floor(Math.random()*distractors.length),1);
- while(distractors.length<3){const v=String(1+Math.floor(Math.random()*4));if(v!==correctLabel&&!distractors.includes(v))distractors.push(v)}
- const options=[correctLabel,...distractors].sort(()=>Math.random()-.5);
- return {question,correctLabel,options,mode,n};
+ let correctLabel='',question='',options=[];
+ if(mode===0){question=n+' 還差多少才是 5？';correctLabel=String(5-n);options=['1','2','3','4'];}
+ else if(mode===1){question=n+' + □ = 5，空格裡是幾？';correctLabel=String(5-n);options=['1','2','3','4'];}
+ else{question='哪一組是 5 的好朋友？';correctLabel=n+' + '+(5-n);options=['1 + 3','1 + 4','2 + 3','2 + 4','3 + 2','3 + 3','4 + 1'];}
+ const pool=options.filter(x=>x!==correctLabel);
+ const shuffled=pool.sort(()=>Math.random()-.5).slice(0,3);
+ while(shuffled.length<3){const v=String(1+Math.floor(Math.random()*4));if(v!==correctLabel&&!shuffled.includes(v))shuffled.push(v)}
+ return {question,correctLabel,options:[correctLabel,...shuffled].sort(()=>Math.random()-.5)};
 }
 let fiveCurrentQuestion=null;
 function newFiveQuiz(){
- fiveQuizAnswered=false;
- if(fiveQuizRound>=fiveQuizTotal){fiveQuizRound=0;fiveQuizScore=0}
+ fiveQuizAnswered=false;fiveQuizFinished=false;
  fiveCurrentQuestion=buildFiveQuizQuestion();
  $('fiveQuizQuestion').textContent=fiveCurrentQuestion.question;
  $('fiveQuizProgress').textContent='第 '+(fiveQuizRound+1)+' / '+fiveQuizTotal+' 題　⭐ '+fiveQuizScore+' 顆';
  $('fiveQuizFeedback').textContent='選一個答案試試看！';
- $('fiveQuizNext').disabled=true;
- $('fiveQuizNext').textContent='下一題';
+ $('fiveQuizNext').disabled=true;$('fiveQuizNext').textContent='下一題';
  $('fiveQuizChoices').innerHTML='';
  fiveCurrentQuestion.options.forEach(label=>{
   const b=document.createElement('button');b.textContent=label;
   b.onclick=()=>{
    if(fiveQuizAnswered)return;
    fiveQuizAnswered=true;attempts++;
-   const right=label===fiveCurrentQuestion.correctLabel;
-   if(right){correct++;points+=2;fiveQuizScore++;$('fiveQuizFeedback').innerHTML='<div class="result-feedback result-correct"><span class="result-mark">✓</span><span>答對了！<small>太棒了！你找到 5 的好朋友了！</small></span></div>'}
+   if(label===fiveCurrentQuestion.correctLabel){correct++;points+=2;fiveQuizScore++;$('fiveQuizFeedback').innerHTML='<div class="result-feedback result-correct"><span class="result-mark">✓</span><span>答對了！<small>太棒了！你找到 5 的好朋友了！</small></span></div>'}
    else{$('fiveQuizFeedback').innerHTML='<div class="result-feedback result-wrong"><span class="result-mark">✕</span><span>再想一想！<small>正確答案是 '+fiveCurrentQuestion.correctLabel+'，一起把 5 湊滿吧！</small></span></div>'}
    draw();$('fiveQuizProgress').textContent='第 '+(fiveQuizRound+1)+' / '+fiveQuizTotal+' 題　⭐ '+fiveQuizScore+' 顆';
    document.querySelectorAll('#fiveQuizChoices button').forEach(x=>x.disabled=true);
@@ -238,19 +234,18 @@ function newFiveQuiz(){
  });
 }
 $('fiveQuizNext').onclick=()=>{
+ if(fiveQuizFinished){fiveQuizRound=0;fiveQuizScore=0;newFiveQuiz();return}
  if(!fiveQuizAnswered)return;
  fiveQuizRound++;
  if(fiveQuizRound>=fiveQuizTotal){
+  fiveQuizFinished=true;
   $('fiveQuizQuestion').textContent='🎉 完成小測驗！';
   $('fiveQuizChoices').innerHTML='';
   $('fiveQuizProgress').textContent='完成 5 題　⭐ '+fiveQuizScore+' / 5 顆';
   $('fiveQuizFeedback').innerHTML='<div class="result-feedback result-correct"><span class="result-mark">★</span><span>你真棒！<small>答對 '+fiveQuizScore+' 題，繼續加油！</small></span></div>';
   $('fiveQuizNext').disabled=false;$('fiveQuizNext').textContent='再玩一次';
-  $('fiveQuizNext').onclick=()=>{fiveQuizRound=0;fiveQuizScore=0;$('fiveQuizNext').onclick=advanceFiveQuiz;newFiveQuiz()};
  }else newFiveQuiz();
 };
-function advanceFiveQuiz(){if(!fiveQuizAnswered)return;fiveQuizRound++;newFiveQuiz()}
-
 
 function renderLesson(){const g=$('numberGrid');g.innerHTML='';for(let n=0;n<=9;n++){const b=document.createElement('button');b.textContent=n;b.className=n===selectedLesson?'selected':'';b.onclick=()=>{selectedLesson=n;stopLessonAnimation();setLessonNumber(n);renderLesson();$('lessonText').textContent=lessonDescription(n);$('lessonFeedback').textContent='已經幫你把算盤撥成 '+n+'。按「老師示範」可以看每顆珠子怎麼移動。'};g.append(b)}}
 function lessonDescription(n){if(n===0)return '0：上珠和下珠都不靠近橫樑，代表沒有數值。';if(n<5)return n+'：撥動 '+n+' 顆下珠。';if(n===5)return '5：撥動一顆上珠，代表 5。';return n+'：撥動一顆上珠，再撥動 '+(n-5)+' 顆下珠。'}
